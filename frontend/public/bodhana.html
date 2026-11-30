@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Bodhana | Education ERP</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --surface: #fff;
+      --surface-soft: #f8f9fc;
+      --ink: #1d2738;
+      --muted: #748096;
+      --line: #e6eaf1;
+      --primary: #365fd4;
+      --primary-soft: #edf2ff;
+      --green: #238653;
+      --green-soft: #eaf7ef;
+      --red: #c64b48;
+      --red-soft: #fff0ef;
+      --amber: #a96a16;
+      --amber-soft: #fff5e5;
+      --shadow: 0 12px 32px rgb(34 52 84 / 5%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--bg); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { max-width: 1440px; min-height: 100vh; margin: auto; padding: 28px 36px 40px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 27px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 14px; background: var(--primary); color: #fff; font-size: 22px; font-weight: 800; }
+    .brand-name { font-size: 21px; font-weight: 800; letter-spacing: -.7px; }
+    .brand-name span { color: var(--primary); }
+    .brand-caption { color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 14px; }
+    .today-label { color: var(--muted); font-size: 13px; }
+    .profile { display: flex; align-items: center; gap: 10px; padding-left: 16px; border-left: 1px solid var(--line); font-size: 13px; font-weight: 650; }
+    .avatar { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #e9edff; color: var(--primary); font-weight: 750; }
+    .layout { display: grid; min-width: 0; grid-template-columns: 220px minmax(0, 1fr); gap: 26px; align-items: start; }
+    .sidebar { position: sticky; top: 20px; min-width: 0; padding: 17px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+    .nav-label { margin: 2px 10px 12px; color: #9aa3b3; font-size: 10px; font-weight: 750; letter-spacing: 1.15px; text-transform: uppercase; }
+    .nav-list { display: grid; min-width: 0; max-width: 100%; gap: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; border: 0; border-radius: 10px; background: transparent; color: #606d83; text-align: left; font-size: 13px; font-weight: 600; }
+    .nav-item:hover { background: var(--surface-soft); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-icon { display: inline-grid; width: 20px; place-items: center; font-size: 16px; }
+    .sidebar-note { margin: 22px 4px 2px; padding: 13px; border-radius: 12px; background: #f5f7fc; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .sidebar-note b { display: block; margin-bottom: 3px; color: var(--ink); font-size: 12px; }
+    .content { min-width: 0; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 2px 0 21px; }
+    .eyebrow { margin-bottom: 5px; color: var(--primary); font-size: 11px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(23px, 3vw, 29px); letter-spacing: -.8px; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 39px; padding: 9px 14px; border: 1px solid transparent; border-radius: 10px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; }
+    .btn:hover { filter: brightness(.96); }
+    .btn.secondary { border-color: var(--line); background: var(--surface); color: var(--ink); }
+    .btn.small { min-height: 31px; padding: 6px 10px; font-size: 11px; }
+    .btn.danger { background: var(--red-soft); color: var(--red); }
+    .card { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+    .card + .card { margin-top: 16px; }
+    .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    .card-heading h2 { margin: 0; font-size: 15px; letter-spacing: -.2px; }
+    .card-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 17px; }
+    .stat-card { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .stat-icon { display: grid; flex: 0 0 auto; width: 39px; height: 39px; place-items: center; border-radius: 12px; background: var(--primary-soft); font-size: 18px; }
+    .stat-icon.green { background: var(--green-soft); }
+    .stat-icon.amber { background: var(--amber-soft); }
+    .stat-icon.pink { background: #fff0f5; }
+    .stat-value { display: block; font-size: 21px; font-weight: 780; letter-spacing: -.6px; }
+    .stat-label { display: block; color: var(--muted); font-size: 10px; }
+    .overview-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(270px, .75fr); gap: 16px; }
+    .bar-row { display: grid; grid-template-columns: 72px 1fr 40px; align-items: center; gap: 10px; margin: 14px 0; color: #657187; font-size: 11px; }
+    .bar-track { height: 8px; overflow: hidden; border-radius: 99px; background: #eef1f6; }
+    .bar-fill { height: 100%; border-radius: inherit; background: var(--primary); }
+    .bar-fill.college { background: #6b83e5; }
+    .bar-fill.staff { background: #35a36b; }
+    .bar-percent { text-align: right; color: var(--ink); font-weight: 700; }
+    .event-list { display: grid; }
+    .event-item { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .event-item:last-child { border-bottom: 0; }
+    .event-date { flex: 0 0 43px; padding: 7px 3px; border-radius: 9px; background: var(--primary-soft); color: var(--primary); text-align: center; font-size: 15px; font-weight: 800; line-height: 1.05; }
+    .event-date small { display: block; margin-top: 4px; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+    .event-title { min-width: 0; flex: 1; }
+    .event-title b { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .event-title span { color: var(--muted); font-size: 10px; }
+    .badge { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .badge.green { background: var(--green-soft); color: var(--green); }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); }
+    .badge.red { background: var(--red-soft); color: var(--red); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .segmented { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+    .segmented button { padding: 7px 11px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .segmented button.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 5px rgb(20 30 55 / 9%); }
+    .field, .select { min-height: 37px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); font-size: 11px; }
+    .field:focus, .select:focus { outline: 2px solid #dce5ff; border-color: #9db2f1; }
+    .field.search { width: min(230px, 100%); }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { padding: 10px 9px; border-bottom: 1px solid var(--line); color: #8a94a5; font-size: 9px; font-weight: 750; letter-spacing: .7px; text-transform: uppercase; }
+    td { padding: 11px 9px; border-bottom: 1px solid #eef0f4; font-size: 11px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .person { display: flex; align-items: center; gap: 9px; }
+    .person-avatar { display: grid; flex: 0 0 auto; width: 31px; height: 31px; place-items: center; border-radius: 10px; background: #f0f3fa; color: #52617a; font-size: 10px; font-weight: 750; }
+    .person b { display: block; font-size: 11px; }
+    .person small { color: var(--muted); font-size: 9px; }
+    .status-btn { min-width: 75px; padding: 6px 9px; border: 0; border-radius: 8px; background: var(--green-soft); color: var(--green); font-size: 10px; font-weight: 700; }
+    .status-btn.absent { background: var(--red-soft); color: var(--red); }
+    .status-btn.late { background: var(--amber-soft); color: var(--amber); }
+    .empty { padding: 28px 10px; color: var(--muted); text-align: center; font-size: 12px; }
+    .schedule-days { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
+    .day-btn { min-width: 64px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--muted); font-size: 10px; font-weight: 700; }
+    .day-btn.active { border-color: var(--primary); background: var(--primary); color: white; }
+    .period { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .period:last-child { border: 0; }
+    .period-time { padding-top: 3px; color: var(--muted); font-size: 10px; }
+    .period-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-left: 3px solid var(--primary); border-radius: 0 10px 10px 0; background: #f6f8ff; }
+    .period-card.lab { border-color: #d39332; background: #fff9ee; }
+    .period-card.break { border-color: #9ca6b7; background: #f7f8fa; }
+    .period-card b { display: block; font-size: 11px; }
+    .period-card span { color: var(--muted); font-size: 10px; }
+    .exam-list { display: grid; gap: 10px; }
+    .exam-card { display: grid; grid-template-columns: minmax(130px, .85fr) minmax(160px, 1fr) minmax(130px, .8fr) auto; align-items: center; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 12px; }
+    .exam-date { color: var(--primary); font-size: 11px; font-weight: 750; }
+    .exam-card b { display: block; font-size: 11px; }
+    .exam-card span { color: var(--muted); font-size: 10px; }
+    .classroom { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 16px; }
+    .chalkboard { min-height: 275px; padding: 27px; border: 6px solid #9a764b; border-radius: 13px; background: #214437; color: #f7f5ea; font-family: Georgia, serif; font-size: 19px; line-height: 1.9; }
+    .chalk-line { opacity: 0; transition: opacity .35s ease; }
+    .chalk-line.visible { opacity: 1; }
+    .lesson-teacher { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; color: var(--muted); font-size: 11px; }
+    .lesson-teacher b { color: var(--ink); font-size: 12px; }
+    .chat { display: flex; max-height: 215px; flex-direction: column; gap: 8px; overflow-y: auto; margin-bottom: 12px; }
+    .message { max-width: 88%; padding: 9px 11px; border-radius: 11px; background: var(--surface-soft); font-size: 11px; }
+    .message.user { align-self: flex-end; background: var(--primary); color: white; }
+    .chat-form { display: flex; gap: 8px; }
+    .chat-form .field { flex: 1; min-width: 0; }
+    .modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 20px; background: rgb(20 29 45 / 48%); }
+    .modal { width: min(480px, 100%); padding: 23px; border-radius: 16px; background: var(--surface); box-shadow: 0 24px 70px rgb(0 0 0 / 20%); }
+    .modal h2 { margin: 0; font-size: 18px; }
+    .modal p { margin: 5px 0 18px; color: var(--muted); font-size: 11px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-field { display: grid; gap: 5px; }
+    .form-field.wide { grid-column: 1 / -1; }
+    .form-field label { color: #657187; font-size: 10px; font-weight: 700; }
+    .form-field input, .form-field select { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 11px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .toast { position: fixed; z-index: 30; right: 24px; bottom: 24px; max-width: min(360px, calc(100vw - 48px)); padding: 12px 16px; border-radius: 10px; background: #263248; color: #fff; box-shadow: var(--shadow); font-size: 12px; }
+    .hidden { display: none !important; }
+    @media (max-width: 960px) {
+      .app-shell { padding: 22px 20px 32px; }
+      .layout { grid-template-columns: 1fr; gap: 16px; }
+      .sidebar { position: static; padding: 9px; }
+      .nav-label, .sidebar-note { display: none; }
+      .nav-list { display: flex; overflow-x: auto; }
+      .nav-item { width: auto; flex: 0 0 auto; }
+    }
+    @media (max-width: 680px) {
+      .app-shell { padding: 16px 13px 25px; }
+      .topbar { margin-bottom: 18px; }
+      .brand-caption, .today-label, .profile span:last-child { display: none; }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .stat-card { padding: 12px; }
+      .overview-grid, .classroom { grid-template-columns: 1fr; }
+      .card { padding: 15px; }
+      .page-heading { align-items: flex-start; }
+      .page-heading .btn { min-height: 35px; padding: 7px 10px; }
+      .exam-card { grid-template-columns: 1fr 1fr; }
+      .exam-card .badge { justify-self: start; }
+      .toolbar { align-items: stretch; }
+      .toolbar-group { width: 100%; }
+      .toolbar-group .search { flex: 1; width: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">B</div>
+        <div><div class="brand-name">Bodh<span>ana</span></div><div class="brand-caption">Campus management, made simple</div></div>
+      </div>
+      <div class="top-actions">
+        <span class="today-label" id="todayLabel"></span>
+        <div class="profile"><div class="avatar">AD</div><span>Campus Admin</span></div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="nav-label">Workspace</div>
+        <nav class="nav-list" id="navigation">
+          <button class="nav-item active" data-page="overview"><span class="nav-icon">⌂</span>Overview</button>
+          <button class="nav-item" data-page="attendance"><span class="nav-icon">✓</span>Attendance</button>
+          <button class="nav-item" data-page="staff"><span class="nav-icon">♙</span>Staff management</button>
+          <button class="nav-item" data-page="events"><span class="nav-icon">◇</span>Events &amp; notices</button>
+          <button class="nav-item" data-page="timetable"><span class="nav-icon">▦</span>Class timetable</button>
+          <button class="nav-item" data-page="exams"><span class="nav-icon">▤</span>Exam schedule</button>
+          <button class="nav-item" data-page="class"><span class="nav-icon">▶</span>Live class</button>
+        </nav>
+        <div class="sidebar-note"><b>Demo workspace</b>Sample records are saved in this browser only. No student data is sent to a server.</div>
+      </aside>
+
+      <main class="content">
+        <section class="page" id="page-overview">
+          <div class="page-heading"><div><div class="eyebrow">Campus snapshot</div><h1>Good morning, Admin</h1><p class="subtitle">Here’s what’s happening across your campuses today.</p></div><button class="btn" data-go="attendance">＋ Take attendance</button></div>
+          <div class="stats">
+            <div class="stat-card"><div class="stat-icon">🎓</div><div><span class="stat-value" id="totalStudents">—</span><span class="stat-label">Students enrolled</span></div></div>
+            <div class="stat-card"><div class="stat-icon green">✓</div><div><span class="stat-value" id="todayAttendance">—</span><span class="stat-label">Student attendance today</span></div></div>
+            <div class="stat-card"><div class="stat-icon amber">♙</div><div><span class="stat-value" id="totalStaff">—</span><span class="stat-label">Active staff</span></div></div>
+            <div class="stat-card"><div class="stat-icon pink">◇</div><div><span class="stat-value" id="upcomingEvents">—</span><span class="stat-label">Upcoming events</span></div></div>
+          </div>
+          <div class="overview-grid">
+            <div class="card">
+              <div class="card-heading"><div><h2>Attendance at a glance</h2><p>Today's attendance by campus</p></div><button class="btn secondary small" data-go="attendance">View register →</button></div>
+              <div id="attendanceBars"></div>
+            </div>
+            <div class="card">
+              <div class="card-heading"><div><h2>Coming up</h2><p>Next events across your campuses</p></div><button class="btn secondary small" data-go="events">All events →</button></div>
+              <div class="event-list" id="overviewEvents"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="page hidden" id="page-attendance">
+          <div class="page-heading"><div><div class="eyebrow">Daily register</div><h1>Attendance</h1><p class="subtitle">Record student attendance for school and college, or take the staff register.</p></div><button class="btn secondary" id="markAllPresent">✓ Mark all present</button></div>
+          <div class="card">
+            <div class="toolbar">
+              <div class="toolbar-group"><div class="segmented" id="attendanceCampus"><button class="active" data-campus="School">School</button><button data-campus="College">College</button></div><div class="segmented" id="attendanceGroup"><button class="active" data-group="students">Students</button><button data-group="staff">Staff</button></div></div>
+              <div class="toolbar-group"><label class="today-label" for="attendanceDate">Date</label><input class="field" type="date" id="attendanceDate"></div>
+            </div>
+            <div class="stats">
+              <div class="stat-card"><div class="stat-icon green">✓</div><div><span class="stat-value" id="presentCount">0</span><span class="stat-label">Present</span></div></div>
+              <div class="stat-card"><div class="stat-icon pink">×</div><div><span class="stat-value" id="absentCount">0</span><span class="stat-label">Absent</span></div></div>
+              <div class="stat-card"><div class="stat-icon amber">◷</div><div><span class="stat-value" id="lateCount">0</span><span class="stat-label">Late</span></div></div>
+              <div class="stat-card"><div class="stat-icon">%</div><div><span class="stat-value" id="attendanceRate">0%</span><span class="stat-label">Attendance rate</span></div></div>
+            </div>
+            <div class="table-wrap"><table><thead id="attendanceHead"></thead><tbody id="attendanceRows"></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="page hidden" id="page-staff">
+          <div class="page-heading"><div><div class="eyebrow">People &amp; teams</div><h1>Staff management</h1><p class="subtitle">Manage staff profiles and assignments across both campuses.</p></div><button class="btn" id="addStaff">＋ Add staff member</button></div>
+          <div class="card">
+            <div class="toolbar"><div class="toolbar-group"><div class="segmented" id="staffCampus"><button class="active" data-filter="All">All campuses</button><button data-filter="School">School</button><button data-filter="College">College</button></div></div><div class="toolbar-group"><input class="field search" id="staffSearch" type="search" placeholder="Search name, role or department" aria-label="Search staff"></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Staff member</th><th>Role</th><th>Department</th><th>Campus</th><th>Employment</th><th>Attendance</th><th>Actions</th></tr></thead><tbody id="staffRows"></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="page hidden" id="page-events">
+          <div class="page-heading"><div><div class="eyebrow">Campus calendar</div><h1>Events &amp; notices</h1><p class="subtitle">Keep school and college communities in the loop.</p></div><button class="btn" id="addEvent">＋ Add event</button></div>
+          <div class="card">
+            <div class="toolbar"><div class="segmented" id="eventFilters"><button class="active" data-filter="All">All campuses</button><button data-filter="School">School</button><button data-filter="College">College</button></div><span class="today-label" id="eventCount"></span></div>
+            <div class="event-list" id="eventList"></div>
+          </div>
+        </section>
+
+        <section class="page hidden" id="page-timetable">
+          <div class="page-heading"><div><div class="eyebrow">Teaching schedule</div><h1>Class timetable</h1><p class="subtitle">See lessons, rooms and instructors by campus and day.</p></div></div>
+          <div class="card">
+            <div class="toolbar"><div class="segmented" id="timetableCampus"><button class="active" data-campus="School">School</button><button data-campus="College">College</button></div><select class="select" id="classSelect" aria-label="Select class"></select></div>
+            <div class="schedule-days" id="scheduleDays"></div>
+            <div id="scheduleList"></div>
+          </div>
+        </section>
+
+        <section class="page hidden" id="page-exams">
+          <div class="page-heading"><div><div class="eyebrow">Assessment planner</div><h1>Exam schedule</h1><p class="subtitle">A clear view of upcoming exams, timings and venues.</p></div></div>
+          <div class="card">
+            <div class="toolbar"><div class="segmented" id="examCampus"><button class="active" data-campus="School">School</button><button data-campus="College">College</button></div><span class="today-label" id="examCount"></span></div>
+            <div class="exam-list" id="examList"></div>
+          </div>
+        </section>
+
+        <section class="page hidden" id="page-class">
+          <div class="page-heading"><div><div class="eyebrow">Bodhana classroom</div><h1>Live lesson</h1><p class="subtitle">A sample chalkboard lesson with an interactive tutor.</p></div></div>
+          <div class="classroom">
+            <div class="card">
+              <div class="lesson-teacher"><div class="avatar">RS</div><div><b>Mrs. R. Sharma</b><br>Class 9 · Science · Photosynthesis</div></div>
+              <div class="chalkboard" id="chalkboard"><div class="chalk-line">Photosynthesis · Sunlight and green leaves</div><div class="chalk-line">Sunlight + Water + CO₂ →</div><div class="chalk-line">Glucose + Oxygen</div><div class="chalk-line">6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂</div><div class="chalk-line">Happens in the chloroplast ✓</div></div>
+              <div class="toolbar" style="margin:15px 0 0"><span class="today-label">Teacher-led lesson · Sample content</span><button class="btn" id="playLesson">▶ Play lesson</button></div>
+            </div>
+            <div class="card">
+              <div class="card-heading"><div><h2>Ask the AI tutor</h2><p>Try a question about this lesson.</p></div></div>
+              <div class="chat" id="chat"><div class="message">Hi! Ask me something about photosynthesis.</div></div>
+              <form class="chat-form" id="chatForm"><input class="field" id="question" placeholder="Ask a question…" autocomplete="off" aria-label="Ask the tutor"><button class="btn">Ask</button></form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle"></h2><p id="modalDescription"></p>
+      <form id="modalForm"><div class="form-grid" id="modalFields"></div><div class="modal-actions"><button type="button" class="btn secondary" id="cancelModal">Cancel</button><button class="btn" id="saveModal">Save changes</button></div></form>
+    </section>
+  </div>
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'bodhana-campus-erp-v1';
+      const today = new Date();
+      const isoToday = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+      const dateOffset = (days) => {
+        const date = new Date(today);
+        date.setDate(date.getDate() + days);
+        return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+      };
+      const initialState = {
+        staff: [
+          { id: 'T201', name: 'R. Sharma', role: 'Science Teacher', department: 'Science', campus: 'School', email: 'r.sharma@bodhana.edu', status: 'Active' },
+          { id: 'T202', name: 'A. Verma', role: 'Mathematics Teacher', department: 'Mathematics', campus: 'School', email: 'a.verma@bodhana.edu', status: 'Active' },
+          { id: 'T203', name: 'L. Joseph', role: 'English Teacher', department: 'Languages', campus: 'School', email: 'l.joseph@bodhana.edu', status: 'Active' },
+          { id: 'T204', name: 'K. Murthy', role: 'Physics Lecturer', department: 'Physics', campus: 'College', email: 'k.murthy@bodhana.edu', status: 'Active' },
+          { id: 'T205', name: 'S. Gupta', role: 'Administrator', department: 'Administration', campus: 'College', email: 's.gupta@bodhana.edu', status: 'Active' },
+          { id: 'T206', name: 'P. Nair', role: 'Biology Lecturer', department: 'Life Sciences', campus: 'College', email: 'p.nair@bodhana.edu', status: 'On leave' }
+        ],
+        students: [
+          { id: 'S101', name: 'Aarav Reddy', campus: 'School', group: '9-A', meta: 'Class 9-A' },
+          { id: 'S102', name: 'Diya Patel', campus: 'School', group: '9-A', meta: 'Class 9-A' },
+          { id: 'S103', name: 'Kabir Khan', campus: 'School', group: '9-A', meta: 'Class 9-A' },
+          { id: 'S104', name: 'Meera Iyer', campus: 'School', group: '9-A', meta: 'Class 9-A' },
+          { id: 'S105', name: 'Rohan Das', campus: 'School', group: '10-B', meta: 'Class 10-B' },
+          { id: 'S106', name: 'Sana Fatima', campus: 'School', group: '10-B', meta: 'Class 10-B' },
+          { id: 'C201', name: 'Ananya Rao', campus: 'College', group: 'BSc-2A', meta: 'BSc · Year 2' },
+          { id: 'C202', name: 'Ishaan Mehta', campus: 'College', group: 'BSc-2A', meta: 'BSc · Year 2' },
+          { id: 'C203', name: 'Nisha Thomas', campus: 'College', group: 'BCom-1B', meta: 'BCom · Year 1' },
+          { id: 'C204', name: 'Dev Kumar', campus: 'College', group: 'BCom-1B', meta: 'BCom · Year 1' },
+          { id: 'C205', name: 'Sara Ali', campus: 'College', group: 'BSc-3A', meta: 'BSc · Year 3' }
+        ],
+        events: [
+          { id: 'E1', date: dateOffset(3), title: 'Annual Day Rehearsal', campus: 'School', time: '10:00 AM', location: 'Main auditorium', going: false },
+          { id: 'E2', date: dateOffset(6), title: 'Science Fair', campus: 'School', time: '9:00 AM', location: 'Innovation labs', going: false },
+          { id: 'E3', date: dateOffset(10), title: 'Inter-College Hackathon', campus: 'College', time: '9:00 AM', location: 'CS department', going: false },
+          { id: 'E4', date: dateOffset(13), title: 'Parent–Teacher Meet', campus: 'School', time: '11:00 AM', location: 'Classrooms', going: false },
+          { id: 'E5', date: dateOffset(17), title: 'Cultural Fest', campus: 'College', time: '4:00 PM', location: 'Open grounds', going: false },
+          { id: 'E6', date: dateOffset(22), title: 'Sports Day', campus: 'School', time: '8:30 AM', location: 'Playground', going: false }
+        ],
+        attendance: {}
+      };
+      let state = loadState();
+      let activePage = 'overview';
+      let attendanceCampus = 'School';
+      let attendanceGroup = 'students';
+      let staffCampus = 'All';
+      let eventCampus = 'All';
+      let timetableCampus = 'School';
+      let examCampus = 'School';
+      let selectedDay = today.toLocaleDateString('en', { weekday: 'long' });
+      let modalSubmit = null;
+      let toastTimer;
+      let lessonTimer;
+      let lessonPlaying = false;
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return initialState;
+          const parsed = JSON.parse(saved);
+          return {
+            staff: Array.isArray(parsed.staff) ? parsed.staff : initialState.staff,
+            students: Array.isArray(parsed.students) ? parsed.students : initialState.students,
+            events: Array.isArray(parsed.events) ? parsed.events : initialState.events,
+            attendance: parsed.attendance && typeof parsed.attendance === 'object' ? parsed.attendance : {}
+          };
+        } catch (error) {
+          console.error('Could not load Bodhana demo data:', error);
+          return initialState;
+        }
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.error('Could not save Bodhana demo data:', error);
+          showToast('Could not save changes in this browser. Check storage settings.');
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+      }
+
+      function showToast(message) {
+        const toast = document.querySelector('#toast');
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function formatDate(dateString, options = { month: 'short', day: 'numeric' }) {
+        return new Date(`${dateString}T12:00:00`).toLocaleDateString('en', options);
+      }
+
+      function initials(name) {
+        return name.split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase();
+      }
+
+      function attendanceKey(campus, group, date, personId) {
+        return [campus, group, date, personId].join(':');
+      }
+
+      function attendanceStatus(campus, group, date, personId, index) {
+        const key = attendanceKey(campus, group, date, personId);
+        if (state.attendance[key]) return state.attendance[key];
+        return index === 4 ? 'Absent' : 'Present';
+      }
+
+      function setPage(page) {
+        activePage = page;
+        document.querySelectorAll('.page').forEach((section) => section.classList.toggle('hidden', section.id !== `page-${page}`));
+        document.querySelectorAll('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.page === page));
+        if (page === 'overview') renderOverview();
+        if (page === 'attendance') renderAttendance();
+        if (page === 'staff') renderStaff();
+        if (page === 'events') renderEvents();
+        if (page === 'timetable') renderTimetable();
+        if (page === 'exams') renderExams();
+      }
+
+      function setSegmented(containerId, dataKey, value) {
+        document.querySelectorAll(`#${containerId} button`).forEach((button) => button.classList.toggle('active', button.dataset[dataKey] === value));
+      }
+
+      function renderOverview() {
+        const schoolStudents = state.students.filter((person) => person.campus === 'School');
+        const collegeStudents = state.students.filter((person) => person.campus === 'College');
+        const schoolPresent = schoolStudents.filter((person, index) => attendanceStatus('School', 'students', isoToday, person.id, index) !== 'Absent').length;
+        const collegePresent = collegeStudents.filter((person, index) => attendanceStatus('College', 'students', isoToday, person.id, index) !== 'Absent').length;
+        const schoolRate = schoolStudents.length ? Math.round(schoolPresent / schoolStudents.length * 100) : 0;
+        const collegeRate = collegeStudents.length ? Math.round(collegePresent / collegeStudents.length * 100) : 0;
+        const activeStaff = state.staff.filter((person) => person.status === 'Active').length;
+        document.querySelector('#totalStudents').textContent = state.students.length;
+        document.querySelector('#todayAttendance').textContent = `${state.students.length ? Math.round((schoolPresent + collegePresent) / state.students.length * 100) : 0}%`;
+        document.querySelector('#totalStaff').textContent = activeStaff;
+        document.querySelector('#upcomingEvents').textContent = state.events.filter((event) => event.date >= isoToday).length;
+        document.querySelector('#attendanceBars').innerHTML = [
+          ['School students', schoolRate, ''],
+          ['College students', collegeRate, 'college'],
+          ['Staff on campus', Math.round(state.staff.filter((person) => person.status === 'Active').length / Math.max(state.staff.length, 1) * 100), 'staff']
+        ].map(([label, percent, style]) => `<div class="bar-row"><span>${label}</span><div class="bar-track"><div class="bar-fill ${style}" style="width:${percent}%"></div></div><span class="bar-percent">${percent}%</span></div>`).join('');
+        const events = state.events.filter((event) => event.date >= isoToday).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+        document.querySelector('#overviewEvents').innerHTML = events.length ? events.map(eventSummary).join('') : '<div class="empty">No upcoming events. Add one to your calendar.</div>';
+      }
+
+      function eventSummary(event) {
+        const date = new Date(`${event.date}T12:00:00`);
+        return `<div class="event-item"><div class="event-date">${date.getDate()}<small>${date.toLocaleDateString('en', { month: 'short' })}</small></div><div class="event-title"><b>${escapeHtml(event.title)}</b><span>${escapeHtml(event.time)} · ${escapeHtml(event.location)}</span></div><span class="badge ${event.campus === 'College' ? 'amber' : ''}">${escapeHtml(event.campus)}</span></div>`;
+      }
+
+      function renderAttendance() {
+        const date = document.querySelector('#attendanceDate').value || isoToday;
+        const people = attendanceGroup === 'students'
+          ? state.students.filter((person) => person.campus === attendanceCampus)
+          : state.staff.filter((person) => person.campus === attendanceCampus);
+        const statuses = people.map((person, index) => attendanceStatus(attendanceCampus, attendanceGroup, date, person.id, index));
+        const present = statuses.filter((status) => status === 'Present').length;
+        const absent = statuses.filter((status) => status === 'Absent').length;
+        const late = statuses.filter((status) => status === 'Late').length;
+        document.querySelector('#presentCount').textContent = present;
+        document.querySelector('#absentCount').textContent = absent;
+        document.querySelector('#lateCount').textContent = late;
+        document.querySelector('#attendanceRate').textContent = `${people.length ? Math.round(present / people.length * 100) : 0}%`;
+        document.querySelector('#attendanceHead').innerHTML = `<tr><th>ID</th><th>${attendanceGroup === 'students' ? 'Student' : 'Staff member'}</th><th>${attendanceGroup === 'students' ? 'Class / course' : 'Department'}</th><th>Status</th></tr>`;
+        document.querySelector('#attendanceRows').innerHTML = people.length ? people.map((person, index) => {
+          const status = statuses[index];
+          const details = attendanceGroup === 'students' ? person.meta : person.department;
+          return `<tr><td>${escapeHtml(person.id)}</td><td><div class="person"><div class="person-avatar">${escapeHtml(initials(person.name))}</div><div><b>${escapeHtml(person.name)}</b><small>${escapeHtml(attendanceCampus)}</small></div></div></td><td>${escapeHtml(details)}</td><td><button class="status-btn ${status.toLowerCase()}" data-person="${escapeHtml(person.id)}" aria-label="Change ${escapeHtml(person.name)} status, currently ${status}">${status}</button></td></tr>`;
+        }).join('') : '<tr><td colspan="4" class="empty">No records for this campus.</td></tr>';
+        document.querySelectorAll('#attendanceRows .status-btn').forEach((button) => {
+          button.addEventListener('click', () => {
+            const cycle = ['Present', 'Absent', 'Late'];
+            const current = attendanceStatus(attendanceCampus, attendanceGroup, date, button.dataset.person, people.findIndex((person) => person.id === button.dataset.person));
+            const next = cycle[(cycle.indexOf(current) + 1) % cycle.length];
+            state.attendance[attendanceKey(attendanceCampus, attendanceGroup, date, button.dataset.person)] = next;
+            persist();
+            renderAttendance();
+          });
+        });
+      }
+
+      function renderStaff() {
+        const query = document.querySelector('#staffSearch').value.trim().toLowerCase();
+        const people = state.staff.filter((person) => (staffCampus === 'All' || person.campus === staffCampus)
+          && [person.id, person.name, person.role, person.department, person.email].some((value) => value.toLowerCase().includes(query)));
+        document.querySelector('#staffRows').innerHTML = people.length ? people.map((person) => {
+          const todayStatus = attendanceStatus(person.campus, 'staff', isoToday, person.id, 0);
+          const statusClass = person.status === 'Active' ? 'green' : 'amber';
+          return `<tr><td><div class="person"><div class="person-avatar">${escapeHtml(initials(person.name))}</div><div><b>${escapeHtml(person.name)}</b><small>${escapeHtml(person.id)} · ${escapeHtml(person.email)}</small></div></div></td><td>${escapeHtml(person.role)}</td><td>${escapeHtml(person.department)}</td><td><span class="badge ${person.campus === 'College' ? 'amber' : ''}">${escapeHtml(person.campus)}</span></td><td><span class="badge ${statusClass}">${escapeHtml(person.status)}</span></td><td><span class="badge ${todayStatus === 'Absent' ? 'red' : 'green'}">${todayStatus}</span></td><td><button class="btn secondary small" data-edit="${escapeHtml(person.id)}">Edit</button> <button class="btn danger small" data-delete="${escapeHtml(person.id)}" aria-label="Remove ${escapeHtml(person.name)}">Remove</button></td></tr>`;
+        }).join('') : '<tr><td colspan="7" class="empty">No staff match your search.</td></tr>';
+        document.querySelectorAll('[data-edit]').forEach((button) => button.addEventListener('click', () => openStaffModal(button.dataset.edit)));
+        document.querySelectorAll('[data-delete]').forEach((button) => button.addEventListener('click', () => removeStaff(button.dataset.delete)));
+      }
+
+      function renderEvents() {
+        const events = state.events.filter((event) => eventCampus === 'All' || event.campus === eventCampus).sort((a, b) => a.date.localeCompare(b.date));
+        document.querySelector('#eventCount').textContent = `${events.length} scheduled`;
+        document.querySelector('#eventList').innerHTML = events.length ? events.map((event) => {
+          const date = new Date(`${event.date}T12:00:00`);
+          const dateLabel = `${date.getDate()}<small>${date.toLocaleDateString('en', { month: 'short' })}</small>`;
+          return `<div class="event-item"><div class="event-date">${dateLabel}</div><div class="event-title"><b>${escapeHtml(event.title)}</b><span>${escapeHtml(event.time)} · ${escapeHtml(event.location)}</span></div><span class="badge ${event.campus === 'College' ? 'amber' : ''}">${escapeHtml(event.campus)}</span><button class="status-btn ${event.going ? '' : 'absent'}" data-rsvp="${escapeHtml(event.id)}">${event.going ? 'Going ✓' : 'RSVP'}</button></div>`;
+        }).join('') : '<div class="empty">No events match this campus.</div>';
+        document.querySelectorAll('[data-rsvp]').forEach((button) => button.addEventListener('click', () => {
+          const event = state.events.find((item) => item.id === button.dataset.rsvp);
+          event.going = !event.going;
+          persist();
+          renderEvents();
+          showToast(event.going ? `RSVP saved for ${event.title}.` : `RSVP removed for ${event.title}.`);
+        }));
+      }
+
+      const timetable = {
+        School: {
+          classes: ['Class 9-A', 'Class 10-B'],
+          entries: {
+            Monday: [['08:30 – 09:20', 'Mathematics', 'Mr. A. Verma', 'Room 12'], ['09:25 – 10:15', 'Science', 'Mrs. R. Sharma', 'Lab 2', 'lab'], ['10:15 – 10:35', 'Morning break', '', 'Courtyard', 'break'], ['10:35 – 11:25', 'English', 'Ms. L. Joseph', 'Room 12'], ['11:30 – 12:20', 'Social studies', 'Mr. P. Rao', 'Room 12']],
+            Tuesday: [['08:30 – 09:20', 'Science', 'Mrs. R. Sharma', 'Lab 2', 'lab'], ['09:25 – 10:15', 'Mathematics', 'Mr. A. Verma', 'Room 12'], ['10:15 – 10:35', 'Morning break', '', 'Courtyard', 'break'], ['10:35 – 11:25', 'English', 'Ms. L. Joseph', 'Room 12'], ['11:30 – 12:20', 'Physical education', 'Coach N. Das', 'Sports ground']],
+            Wednesday: [['08:30 – 09:20', 'English', 'Ms. L. Joseph', 'Room 12'], ['09:25 – 10:15', 'Science', 'Mrs. R. Sharma', 'Lab 2', 'lab'], ['10:15 – 10:35', 'Morning break', '', 'Courtyard', 'break'], ['10:35 – 11:25', 'Mathematics', 'Mr. A. Verma', 'Room 12'], ['11:30 – 12:20', 'Art & design', 'Ms. S. Bose', 'Art room']],
+            Thursday: [['08:30 – 09:20', 'Mathematics', 'Mr. A. Verma', 'Room 12'], ['09:25 – 10:15', 'Social studies', 'Mr. P. Rao', 'Room 12'], ['10:15 – 10:35', 'Morning break', '', 'Courtyard', 'break'], ['10:35 – 11:25', 'Science', 'Mrs. R. Sharma', 'Lab 2', 'lab'], ['11:30 – 12:20', 'English', 'Ms. L. Joseph', 'Room 12']],
+            Friday: [['08:30 – 09:20', 'Science', 'Mrs. R. Sharma', 'Lab 2', 'lab'], ['09:25 – 10:15', 'Mathematics', 'Mr. A. Verma', 'Room 12'], ['10:15 – 10:35', 'Morning break', '', 'Courtyard', 'break'], ['10:35 – 11:25', 'English', 'Ms. L. Joseph', 'Room 12'], ['11:30 – 12:20', 'Library', 'Ms. T. Sen', 'Library']]
+          }
+        },
+        College: {
+          classes: ['BSc · Year 2 · Section A', 'BCom · Year 1 · Section B'],
+          entries: {
+            Monday: [['09:00 – 10:00', 'Physics II', 'Dr. K. Murthy', 'Lecture Hall 3'], ['10:05 – 11:05', 'Organic chemistry', 'Dr. P. Nair', 'Chemistry lab', 'lab'], ['11:05 – 11:25', 'Tea break', '', 'Student commons', 'break'], ['11:25 – 12:25', 'Statistics', 'Prof. V. Rao', 'Room B204'], ['13:15 – 14:15', 'Computer applications', 'Ms. J. George', 'Computer lab', 'lab']],
+            Tuesday: [['09:00 – 10:00', 'Organic chemistry', 'Dr. P. Nair', 'Chemistry lab', 'lab'], ['10:05 – 11:05', 'Physics II', 'Dr. K. Murthy', 'Lecture Hall 3'], ['11:05 – 11:25', 'Tea break', '', 'Student commons', 'break'], ['11:25 – 12:25', 'Statistics', 'Prof. V. Rao', 'Room B204'], ['13:15 – 14:15', 'Research seminar', 'Faculty team', 'Seminar hall']],
+            Wednesday: [['09:00 – 10:00', 'Statistics', 'Prof. V. Rao', 'Room B204'], ['10:05 – 11:05', 'Computer applications', 'Ms. J. George', 'Computer lab', 'lab'], ['11:05 – 11:25', 'Tea break', '', 'Student commons', 'break'], ['11:25 – 12:25', 'Physics II', 'Dr. K. Murthy', 'Lecture Hall 3'], ['13:15 – 14:15', 'Tutorial', 'Department faculty', 'Room B204']],
+            Thursday: [['09:00 – 10:00', 'Physics II', 'Dr. K. Murthy', 'Lecture Hall 3'], ['10:05 – 11:05', 'Statistics', 'Prof. V. Rao', 'Room B204'], ['11:05 – 11:25', 'Tea break', '', 'Student commons', 'break'], ['11:25 – 12:25', 'Organic chemistry', 'Dr. P. Nair', 'Chemistry lab', 'lab'], ['13:15 – 14:15', 'Computer applications', 'Ms. J. George', 'Computer lab', 'lab']],
+            Friday: [['09:00 – 10:00', 'Computer applications', 'Ms. J. George', 'Computer lab', 'lab'], ['10:05 – 11:05', 'Physics II', 'Dr. K. Murthy', 'Lecture Hall 3'], ['11:05 – 11:25', 'Tea break', '', 'Student commons', 'break'], ['11:25 – 12:25', 'Organic chemistry', 'Dr. P. Nair', 'Chemistry lab', 'lab'], ['13:15 – 14:15', 'Open elective', 'Faculty team', 'Room B204']]
+          }
+        }
+      };
+
+      function renderTimetable() {
+        const options = timetable[timetableCampus].classes;
+        const classSelect = document.querySelector('#classSelect');
+        const previous = classSelect.value;
+        classSelect.innerHTML = options.map((label, index) => `<option value="${index}">${escapeHtml(label)}</option>`).join('');
+        if (previous && Number(previous) < options.length) classSelect.value = previous;
+        const days = Object.keys(timetable[timetableCampus].entries);
+        if (!days.includes(selectedDay)) selectedDay = days[0];
+        document.querySelector('#scheduleDays').innerHTML = days.map((day) => `<button class="day-btn ${day === selectedDay ? 'active' : ''}" data-day="${day}">${day}</button>`).join('');
+        document.querySelectorAll('[data-day]').forEach((button) => button.addEventListener('click', () => {
+          selectedDay = button.dataset.day;
+          renderTimetable();
+        }));
+        const classLabel = options[Number(classSelect.value) || 0];
+        document.querySelector('#scheduleList').innerHTML = timetable[timetableCampus].entries[selectedDay].map(([time, subject, teacher, room, style]) => `<div class="period"><div class="period-time">${time}</div><div class="period-card ${style || ''}"><div><b>${escapeHtml(subject)}</b><span>${teacher ? `${escapeHtml(teacher)} · ` : ''}${escapeHtml(room)} · ${escapeHtml(classLabel)}</span></div><span>${style === 'break' ? 'Break' : '↗'}</span></div></div>`).join('');
+      }
+
+      const exams = {
+        School: [
+          { date: dateOffset(7), subject: 'Mathematics', group: 'Class 9-A', time: '9:00 – 11:00 AM', venue: 'Exam hall 1', status: 'Upcoming' },
+          { date: dateOffset(9), subject: 'Science', group: 'Class 9-A', time: '9:00 – 11:00 AM', venue: 'Exam hall 1', status: 'Upcoming' },
+          { date: dateOffset(11), subject: 'English', group: 'Class 9-A', time: '9:00 – 10:30 AM', venue: 'Room 12', status: 'Upcoming' },
+          { date: dateOffset(15), subject: 'Social studies', group: 'Class 10-B', time: '1:00 – 3:00 PM', venue: 'Exam hall 2', status: 'Upcoming' },
+          { date: dateOffset(18), subject: 'Science', group: 'Class 10-B', time: '9:00 – 11:00 AM', venue: 'Exam hall 2', status: 'Upcoming' }
+        ],
+        College: [
+          { date: dateOffset(8), subject: 'Physics II', group: 'BSc · Year 2', time: '9:30 AM – 12:30 PM', venue: 'Hall A', status: 'Upcoming' },
+          { date: dateOffset(10), subject: 'Organic chemistry', group: 'BSc · Year 2', time: '9:30 AM – 12:30 PM', venue: 'Science block', status: 'Upcoming' },
+          { date: dateOffset(13), subject: 'Financial accounting', group: 'BCom · Year 1', time: '1:30 – 4:30 PM', venue: 'Hall B', status: 'Upcoming' },
+          { date: dateOffset(16), subject: 'Statistics', group: 'BSc · Year 2', time: '9:30 AM – 12:30 PM', venue: 'Hall A', status: 'Upcoming' },
+          { date: dateOffset(20), subject: 'Business economics', group: 'BCom · Year 1', time: '1:30 – 4:30 PM', venue: 'Hall B', status: 'Upcoming' }
+        ]
+      };
+
+      function renderExams() {
+        const list = exams[examCampus].slice().sort((a, b) => a.date.localeCompare(b.date));
+        document.querySelector('#examCount').textContent = `${list.length} exams scheduled`;
+        document.querySelector('#examList').innerHTML = list.map((exam) => `<div class="exam-card"><div><div class="exam-date">${formatDate(exam.date, { weekday: 'short', month: 'short', day: 'numeric' })}</div><span>${escapeHtml(exam.time)}</span></div><div><b>${escapeHtml(exam.subject)}</b><span>${escapeHtml(exam.group)}</span></div><div><b>${escapeHtml(exam.venue)}</b><span>Examination venue</span></div><span class="badge">${escapeHtml(exam.status)}</span></div>`).join('');
+      }
+
+      function showModal(title, description, fields, onSubmit, submitLabel = 'Save changes') {
+        document.querySelector('#modalTitle').textContent = title;
+        document.querySelector('#modalDescription').textContent = description;
+        document.querySelector('#saveModal').textContent = submitLabel;
+        document.querySelector('#modalFields').innerHTML = fields.map((field) => {
+          const value = escapeHtml(field.value || '');
+          const wide = field.wide ? ' wide' : '';
+          const required = field.required === false ? '' : ' required';
+          if (field.type === 'select') {
+            return `<div class="form-field${wide}"><label for="${field.id}">${escapeHtml(field.label)}</label><select id="${field.id}" name="${field.name}"${required}>${field.options.map((option) => `<option value="${escapeHtml(option)}" ${value === option ? 'selected' : ''}>${escapeHtml(option)}</option>`).join('')}</select></div>`;
+          }
+          return `<div class="form-field${wide}"><label for="${field.id}">${escapeHtml(field.label)}</label><input id="${field.id}" name="${field.name}" type="${field.type || 'text'}" value="${value}"${required}></div>`;
+        }).join('');
+        modalSubmit = onSubmit;
+        document.querySelector('#modalBackdrop').classList.remove('hidden');
+        document.querySelector('#modalFields input, #modalFields select')?.focus();
+      }
+
+      function closeModal() {
+        document.querySelector('#modalBackdrop').classList.add('hidden');
+        document.querySelector('#modalForm').reset();
+        modalSubmit = null;
+      }
+
+      function openStaffModal(id) {
+        const person = state.staff.find((item) => item.id === id);
+        showModal(person ? 'Edit staff member' : 'Add staff member', 'Staff records are saved to this browser for the demo.', [
+          { id: 'staffName', name: 'name', label: 'Full name', value: person?.name || '', wide: true },
+          { id: 'staffRole', name: 'role', label: 'Role', value: person?.role || '' },
+          { id: 'staffDepartment', name: 'department', label: 'Department', value: person?.department || '' },
+          { id: 'staffCampus', name: 'campus', label: 'Campus', type: 'select', value: person?.campus || 'School', options: ['School', 'College'] },
+          { id: 'staffStatus', name: 'status', label: 'Employment status', type: 'select', value: person?.status || 'Active', options: ['Active', 'On leave'] },
+          { id: 'staffEmail', name: 'email', label: 'Email', type: 'email', value: person?.email || '', wide: true }
+        ], (values) => {
+          if (person) Object.assign(person, values);
+          else state.staff.push({ ...values, id: `T${Date.now().toString().slice(-5)}` });
+          persist();
+          renderStaff();
+          renderOverview();
+          showToast(person ? 'Staff profile updated.' : 'Staff member added.');
+        }, person ? 'Save changes' : 'Add staff member');
+      }
+
+      function removeStaff(id) {
+        const person = state.staff.find((item) => item.id === id);
+        if (!person || !window.confirm(`Remove ${person.name} from the staff register?`)) return;
+        state.staff = state.staff.filter((item) => item.id !== id);
+        persist();
+        renderStaff();
+        renderOverview();
+        showToast('Staff member removed.');
+      }
+
+      function openEventModal() {
+        showModal('Add campus event', 'Add a calendar event for the school or college community.', [
+          { id: 'eventTitle', name: 'title', label: 'Event name', wide: true },
+          { id: 'eventCampus', name: 'campus', label: 'Campus', type: 'select', value: 'School', options: ['School', 'College'] },
+          { id: 'eventDate', name: 'date', label: 'Date', type: 'date', value: dateOffset(1) },
+          { id: 'eventTime', name: 'time', label: 'Start time', type: 'time', value: '09:00' },
+          { id: 'eventLocation', name: 'location', label: 'Location', wide: true }
+        ], (values) => {
+          const time = values.time ? new Date(`1970-01-01T${values.time}`).toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit' }) : 'Time to be announced';
+          state.events.push({ ...values, time, id: `E${Date.now()}`, going: false });
+          persist();
+          renderEvents();
+          renderOverview();
+          showToast('Event added to the campus calendar.');
+        }, 'Add event');
+      }
+
+      function renderLessonLine(index) {
+        const lines = document.querySelectorAll('.chalk-line');
+        if (index >= lines.length) {
+          stopLesson();
+          return;
+        }
+        lines[index].classList.add('visible');
+        try {
+          if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(lines[index].textContent);
+            utterance.rate = 0.95;
+            speechSynthesis.speak(utterance);
+          }
+        } catch (error) {
+          console.warn('Speech playback is unavailable:', error);
+        }
+      }
+
+      function stopLesson() {
+        clearInterval(lessonTimer);
+        lessonPlaying = false;
+        document.querySelector('#playLesson').textContent = '▶ Play lesson';
+        try { window.speechSynthesis?.cancel(); } catch (error) { console.warn('Could not stop speech playback:', error); }
+      }
+
+      document.querySelector('#todayLabel').textContent = today.toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      document.querySelector('#attendanceDate').value = isoToday;
+      document.querySelector('#navigation').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-page]');
+        if (button) setPage(button.dataset.page);
+      });
+      document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => setPage(button.dataset.go)));
+      document.querySelectorAll('#attendanceCampus button').forEach((button) => button.addEventListener('click', () => {
+        attendanceCampus = button.dataset.campus;
+        setSegmented('attendanceCampus', 'campus', attendanceCampus);
+        renderAttendance();
+      }));
+      document.querySelectorAll('#attendanceGroup button').forEach((button) => button.addEventListener('click', () => {
+        attendanceGroup = button.dataset.group;
+        setSegmented('attendanceGroup', 'group', attendanceGroup);
+        renderAttendance();
+      }));
+      document.querySelector('#attendanceDate').addEventListener('change', renderAttendance);
+      document.querySelector('#markAllPresent').addEventListener('click', () => {
+        const people = attendanceGroup === 'students' ? state.students : state.staff;
+        people.filter((person) => person.campus === attendanceCampus).forEach((person) => {
+          state.attendance[attendanceKey(attendanceCampus, attendanceGroup, document.querySelector('#attendanceDate').value || isoToday, person.id)] = 'Present';
+        });
+        persist();
+        renderAttendance();
+        renderOverview();
+        showToast(`${attendanceCampus} ${attendanceGroup} marked present.`);
+      });
+      document.querySelectorAll('#staffCampus button').forEach((button) => button.addEventListener('click', () => {
+        staffCampus = button.dataset.filter;
+        setSegmented('staffCampus', 'filter', staffCampus);
+        renderStaff();
+      }));
+      document.querySelector('#staffSearch').addEventListener('input', renderStaff);
+      document.querySelector('#addStaff').addEventListener('click', () => openStaffModal());
+      document.querySelectorAll('#eventFilters button').forEach((button) => button.addEventListener('click', () => {
+        eventCampus = button.dataset.filter;
+        setSegmented('eventFilters', 'filter', eventCampus);
+        renderEvents();
+      }));
+      document.querySelector('#addEvent').addEventListener('click', openEventModal);
+      document.querySelectorAll('#timetableCampus button').forEach((button) => button.addEventListener('click', () => {
+        timetableCampus = button.dataset.campus;
+        setSegmented('timetableCampus', 'campus', timetableCampus);
+        renderTimetable();
+      }));
+      document.querySelector('#classSelect').addEventListener('change', renderTimetable);
+      document.querySelectorAll('#examCampus button').forEach((button) => button.addEventListener('click', () => {
+        examCampus = button.dataset.campus;
+        setSegmented('examCampus', 'campus', examCampus);
+        renderExams();
+      }));
+      document.querySelector('#cancelModal').addEventListener('click', closeModal);
+      document.querySelector('#modalBackdrop').addEventListener('click', (event) => {
+        if (event.target.id === 'modalBackdrop') closeModal();
+      });
+      document.querySelector('#modalForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const values = Object.fromEntries(formData.entries());
+        if (modalSubmit) modalSubmit(values);
+        closeModal();
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeModal();
+      });
+      document.querySelector('#playLesson').addEventListener('click', () => {
+        if (lessonPlaying) {
+          stopLesson();
+          return;
+        }
+        document.querySelectorAll('.chalk-line').forEach((line) => line.classList.remove('visible'));
+        lessonPlaying = true;
+        document.querySelector('#playLesson').textContent = '■ Stop lesson';
+        let line = 0;
+        renderLessonLine(line++);
+        lessonTimer = setInterval(() => renderLessonLine(line++), 2500);
+      });
+      document.querySelector('#chatForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const input = document.querySelector('#question');
+        const question = input.value.trim();
+        if (!question) return;
+        const chat = document.querySelector('#chat');
+        const userMessage = document.createElement('div');
+        userMessage.className = 'message user';
+        userMessage.textContent = question;
+        chat.append(userMessage);
+        const lower = question.toLowerCase();
+        let answer = 'Good question! Try asking about chloroplasts, oxygen, sunlight or the photosynthesis equation.';
+        if (/where|chloroplast/.test(lower)) answer = 'Photosynthesis happens in chloroplasts, mainly inside the leaf cells that contain chlorophyll.';
+        else if (/oxygen|o2/.test(lower)) answer = 'Oxygen is released when water molecules are split during the light-dependent reactions.';
+        else if (/sun|light/.test(lower)) answer = 'Chlorophyll captures sunlight energy to power the photosynthesis process.';
+        else if (/equation|formula/.test(lower)) answer = '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂, in the presence of light and chlorophyll.';
+        setTimeout(() => {
+          const reply = document.createElement('div');
+          reply.className = 'message';
+          reply.textContent = answer;
+          chat.append(reply);
+          chat.scrollTop = chat.scrollHeight;
+        }, 250);
+        input.value = '';
+        chat.scrollTop = chat.scrollHeight;
+      });
+
+      renderOverview();
+      setPage('overview');
+    })();
+  </script>
+</body>
+</html>
