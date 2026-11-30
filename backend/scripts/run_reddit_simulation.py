@@ -116,6 +116,7 @@ def setup_oasis_logging(log_dir: str):
 
 
 try:
+    from app.utils.output_language import russian_model
     from camel.models import ModelFactory
     from camel.types import ModelPlatformType
     import oasis
@@ -461,10 +462,11 @@ class RedditSimulationRunner:
         
         print(f"LLM配置: model={llm_model}, base_url={llm_base_url[:40] if llm_base_url else '默认'}...")
         
-        return ModelFactory.create(
+        model = ModelFactory.create(
             model_platform=ModelPlatformType.OPENAI,
             model_type=llm_model,
         )
+        return russian_model(model)
     
     def _get_active_agents_for_round(
         self, 

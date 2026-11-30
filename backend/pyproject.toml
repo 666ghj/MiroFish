@@ -18,6 +18,7 @@ dependencies = [
     
     # Zep Cloud
     "zep-cloud==3.13.0",
+    "httpx>=0.28,<1",
     
     # OASIS 社交媒体模拟
     "camel-oasis==0.2.5",

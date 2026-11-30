@@ -1,3 +1,5 @@
+**[Русская адаптация Александра Минакова · запуск и настройка](./README-RU.md)**
+
 <div align="center">
 
 <img src="./static/image/MiroFish_logo_compressed.jpeg" alt="MiroFish Logo" width="75%"/>

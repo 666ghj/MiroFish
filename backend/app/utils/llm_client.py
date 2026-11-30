@@ -9,6 +9,7 @@ from typing import Optional, Dict, Any, List
 from openai import OpenAI
 
 from ..config import Config
+from .output_language import russian_messages
 
 
 class LLMClient:
@@ -53,7 +54,7 @@ class LLMClient:
         """
         kwargs = {
             "model": self.model,
-            "messages": messages,
+            "messages": russian_messages(messages),
             "temperature": temperature,
             "max_tokens": max_tokens,
         }

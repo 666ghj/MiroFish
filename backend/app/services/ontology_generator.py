@@ -45,7 +45,7 @@ ONTOLOGY_SYSTEM_PROMPT = """你是一个专业的知识图谱本体设计专家�
     "entity_types": [
         {
             "name": "实体类型名称（英文，PascalCase）",
-            "description": "简短描述（英文，不超过100字符）",
+            "description": "Краткое описание по-русски, до 100 символов",
             "attributes": [
                 {
                     "name": "属性名（英文，snake_case）",
@@ -59,14 +59,14 @@ ONTOLOGY_SYSTEM_PROMPT = """你是一个专业的知识图谱本体设计专家�
     "edge_types": [
         {
             "name": "关系类型名称（英文，UPPER_SNAKE_CASE）",
-            "description": "简短描述（英文，不超过100字符）",
+            "description": "Краткое описание по-русски, до 100 символов",
             "source_targets": [
                 {"source": "源实体类型", "target": "目标实体类型"}
             ],
             "attributes": []
         }
     ],
-    "analysis_summary": "对文本内容的简要分析说明（中文）"
+    "analysis_summary": "Краткий анализ текста на русском языке"
 }
 ```
 
