@@ -26,5 +26,9 @@
   "de": {
     "label": "Deutsch",
     "llmInstruction": "Bitte antworten Sie auf Deutsch."
+  },
+  "ar": {
+    "label": "العربية",
+    "llmInstruction": "يُرجى الرد باللغة العربية."
   }
 }
