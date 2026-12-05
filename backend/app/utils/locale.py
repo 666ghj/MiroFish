@@ -64,6 +64,10 @@ def t(key: str, **kwargs) -> str:
 
 
 def get_language_instruction() -> str:
-    locale = get_locale()
+    # Optional override: MIROFISH_LLM_LANGUAGE=<code from languages.json> pins the language of
+    # everything the LLM writes (personas, posts, report), whatever the UI locale is. Without it,
+    # background threads that have no request context fall back to 'zh'.
+    forced = os.environ.get('MIROFISH_LLM_LANGUAGE', '')
+    locale = forced if forced in _languages else get_locale()
     lang_config = _languages.get(locale, _languages.get('zh', {}))
     return lang_config.get('llmInstruction', '请使用中文回答。')
