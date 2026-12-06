@@ -185,6 +185,10 @@ Windows). Replace the paths below with the absolute paths for your checkout:
 }
 ```
 
+Use the local Python entry point shown above. This implementation does not
+publish an `npx` package, and `MIROFISH_API_KEY` is not a supported setting;
+configure MiroFish credentials in the repository's `.env` file instead.
+
 Restart Claude Desktop after saving the configuration. Start MiroFish with
 `npm run dev`; the MCP tools connect to `http://127.0.0.1:5001` and do not
 create, change, or delete MiroFish data.
