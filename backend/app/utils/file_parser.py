@@ -174,6 +174,11 @@ def split_text_into_chunks(
     Returns:
         文本块列表
     """
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be a positive integer")
+    if overlap < 0 or overlap >= chunk_size:
+        raise ValueError("overlap must satisfy 0 <= overlap < chunk_size")
+
     if len(text) <= chunk_size:
         return [text] if text.strip() else []
     
@@ -195,9 +200,17 @@ def split_text_into_chunks(
         chunk = text[start:end].strip()
         if chunk:
             chunks.append(chunk)
-        
-        # 下一个块从重叠位置开始
-        start = end - overlap if end < len(text) else len(text)
+
+        if end >= len(text):
+            break
+
+        # 下一个块从重叠位置开始。句子边界可能把 end 拉回到某个位置，
+        # 使 end - overlap <= start（重叠比例较大时必然出现），此时必须
+        # 从 end 继续，否则循环不会前进，分块会卡死。
+        next_start = end - overlap
+        if next_start <= start:
+            next_start = end
+        start = next_start
     
     return chunks
 
