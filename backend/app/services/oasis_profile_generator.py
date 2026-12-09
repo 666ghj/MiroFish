@@ -587,8 +587,8 @@ class OasisProfileGenerator:
                 # 检查是否被截断（finish_reason不是'stop'）
                 finish_reason = response.choices[0].finish_reason
                 if finish_reason == 'length':
-                    logger.warning(f"LLM输出被截断 (attempt {attempt+1}), 尝试修复...")
-                    content = self._fix_truncated_json(content)
+                    # 截断的人设不完整，不修补后接受；交给重试/规则生成兜底
+                    raise ValueError("LLM output was truncated (finish_reason=length)")
                 
                 # 尝试解析JSON
                 try:
