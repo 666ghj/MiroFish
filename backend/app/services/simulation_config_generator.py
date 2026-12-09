@@ -458,8 +458,8 @@ class SimulationConfigGenerator:
                 
                 # 检查是否被截断
                 if finish_reason == 'length':
-                    logger.warning(f"LLM输出被截断 (attempt {attempt+1})")
-                    content = self._fix_truncated_json(content)
+                    # 截断的配置会丢失后面的条目，不修补后接受；交给重试/调用方兜底
+                    raise ValueError("LLM output was truncated (finish_reason=length)")
                 
                 # 尝试解析JSON
                 try:
