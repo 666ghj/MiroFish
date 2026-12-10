@@ -583,13 +583,15 @@ class OasisProfileGenerator:
                 )
                 
                 content = extract_chat_completion_text(response)
-                
-                # 检查是否被截断（finish_reason不是'stop'）
+
+                # 输出被 token 上限截断时不要修补后接受：修补出来的人设会比要求短很多。
+                # 丢弃本次结果并重试，全部失败后改用规则生成。
                 finish_reason = response.choices[0].finish_reason
                 if finish_reason == 'length':
-                    logger.warning(f"LLM输出被截断 (attempt {attempt+1}), 尝试修复...")
-                    content = self._fix_truncated_json(content)
-                
+                    logger.warning(f"LLM输出被截断 (attempt {attempt+1})，丢弃本次结果并重试")
+                    last_error = ValueError("LLM output was truncated by the token limit")
+                    continue
+
                 # 尝试解析JSON
                 try:
                     result = json.loads(content)
