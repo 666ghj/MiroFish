@@ -619,8 +619,6 @@ SECTION_SYSTEM_PROMPT_TEMPLATE = """\
 报告摘要: {report_summary}
 预测场景（模拟需求）: {simulation_requirement}
 
-当前要撰写的章节: {section_title}
-
 ═══════════════════════════════════════════════════════════════
 【核心理念】
 ═══════════════════════════════════════════════════════════════
@@ -1291,11 +1289,12 @@ class ReportAgent:
         if self.report_logger:
             self.report_logger.log_section_start(section.title, section_index)
         
+        # 不要在 system prompt 中写入章节标题：所有章节必须共享同一前缀，
+        # 否则提示词缓存对每个章节都会失效。章节标题由下面的 user prompt 传入。
         system_prompt = SECTION_SYSTEM_PROMPT_TEMPLATE.format(
             report_title=outline.title,
             report_summary=outline.summary,
             simulation_requirement=self.simulation_requirement,
-            section_title=section.title,
             tools_description=self._get_tools_description(),
         )
         system_prompt = f"{system_prompt}\n\n{get_language_instruction()}"
