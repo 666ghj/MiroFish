@@ -1724,7 +1724,8 @@ class ZepToolsService:
                     {"role": "user", "content": user_prompt}
                 ],
                 temperature=0.3,
-                max_tokens=800
+                # 提示词允许 1000 字，800 token 不够，输出会被截断
+                max_tokens=2000
             )
             return summary
             
