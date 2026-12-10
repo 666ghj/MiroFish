@@ -456,11 +456,13 @@ class SimulationConfigGenerator:
                 content = extract_chat_completion_text(response)
                 finish_reason = response.choices[0].finish_reason
                 
-                # 检查是否被截断
+                # 输出被 token 上限截断时不要修补后接受：配置会缺字段或却条目。
+                # 丢弃本次结果并重试，全部失败后由调用方使用默认或规则配置。
                 if finish_reason == 'length':
-                    logger.warning(f"LLM输出被截断 (attempt {attempt+1})")
-                    content = self._fix_truncated_json(content)
-                
+                    logger.warning(f"LLM输出被截断 (attempt {attempt+1})，丢弃本次结果并重试")
+                    last_error = ValueError("LLM output was truncated by the token limit")
+                    continue
+
                 # 尝试解析JSON
                 try:
                     return json.loads(content)
@@ -871,21 +873,40 @@ class SimulationConfigGenerator:
         system_prompt = "你是社交媒体行为分析专家。返回纯JSON，配置需符合模拟场景中目标用户群体的作息习惯。"
         system_prompt = f"{system_prompt}\n\n{get_language_instruction()}\nIMPORTANT: The 'stance' field value MUST be one of the English strings: 'supportive', 'opposing', 'neutral', 'observer'. All JSON field names and numeric values must remain unchanged. Only natural language text fields should use the specified language."
 
-        try:
-            result = self._call_llm_with_retry(prompt, system_prompt)
-            llm_configs = {cfg["agent_id"]: cfg for cfg in result.get("agent_configs", [])}
-        except Exception as e:
-            logger.warning(f"Agent配置批次LLM生成失败: {e}, 使用规则生成")
-            llm_configs = {}
-        
+        # 每次调用必须覆盖整批 agent_id，缺少的 agent 会退回规则配置。
+        # 先重试一次，尽量让整批都使用 LLM 结果；仍然缺少时才退回规则。
+        expected_agent_ids = {start_idx + i for i in range(len(entities))}
+        llm_configs = {}
+        for attempt in range(2):
+            try:
+                result = self._call_llm_with_retry(prompt, system_prompt)
+            except Exception as e:
+                logger.warning(f"Agent配置批次LLM生成失败: {e}, 使用规则生成")
+                break
+
+            llm_configs = {
+                cfg["agent_id"]: cfg
+                for cfg in result.get("agent_configs", [])
+                if isinstance(cfg, dict) and cfg.get("agent_id") is not None
+            }
+            missing_ids = expected_agent_ids - set(llm_configs)
+            if not missing_ids:
+                break
+            logger.warning(
+                f"Agent配置批次不完整：缺少 {len(missing_ids)} 个 agent_id "
+                f"{sorted(missing_ids)} (attempt {attempt+1})，重试本批"
+            )
+
         # 构建AgentActivityConfig对象
         configs = []
         for i, entity in enumerate(entities):
             agent_id = start_idx + i
             cfg = llm_configs.get(agent_id, {})
-            
+
             # 如果LLM没有生成，使用规则生成
             if not cfg:
+                if llm_configs:
+                    logger.warning(f"Agent {agent_id} ({entity.name}) 缺少LLM配置，使用规则生成")
                 cfg = self._generate_agent_config_by_rule(entity)
             
             config = AgentActivityConfig(
