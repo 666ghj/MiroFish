@@ -36,6 +36,13 @@ class Config:
     MAX_CONTENT_LENGTH = 50 * 1024 * 1024  # 50MB
     UPLOAD_FOLDER = os.path.join(os.path.dirname(__file__), '../uploads')
     ALLOWED_EXTENSIONS = {'pdf', 'md', 'txt', 'markdown'}
+
+    # 限流：每个来源 IP 每分钟的请求上限
+    RATE_LIMIT_ENABLED = os.environ.get('RATE_LIMIT_ENABLED', 'true').lower() == 'true'
+    RATE_LIMIT_LLM_PER_MINUTE = int(os.environ.get('RATE_LIMIT_LLM_PER_MINUTE', '20'))
+    RATE_LIMIT_SIMULATION_PER_MINUTE = int(
+        os.environ.get('RATE_LIMIT_SIMULATION_PER_MINUTE', '5')
+    )
     
     # 文本处理配置
     DEFAULT_CHUNK_SIZE = 500  # 默认切块大小
