@@ -337,6 +337,7 @@
     "graphBuildComplete": "Graph build complete",
     "buildFailed": "Build failed: {error}",
     "taskNotFound": "Task not found: {id}",
+    "rateLimited": "Too many requests. Try again later.",
     "graphDeleted": "Graph deleted: {id}",
     "entityNotFound": "Entity not found: {id}",
     "graphNotBuilt": "Graph not yet built. Please call /api/graph/build first.",
