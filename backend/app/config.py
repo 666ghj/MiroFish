@@ -20,6 +20,10 @@ class Config:
     # Flask配置
     SECRET_KEY = os.environ.get('SECRET_KEY', 'mirofish-secret-key')
     DEBUG = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
+
+    # CORS：允许访问 /api/* 的前端来源，逗号分隔
+    # 默认只允许本地前端；需要更多来源时设置 CORS_ORIGINS
+    CORS_ORIGINS = os.environ.get('CORS_ORIGINS', 'http://localhost:3000')
     
     # JSON配置 - 禁用ASCII转义，让中文直接显示
     JSON_AS_ASCII = False
