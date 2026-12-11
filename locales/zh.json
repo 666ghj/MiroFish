@@ -337,6 +337,7 @@
     "graphBuildComplete": "图谱构建完成",
     "buildFailed": "构建失败: {error}",
     "taskNotFound": "任务不存在: {id}",
+    "rateLimited": "请求过于频繁，请稍后再试",
     "graphDeleted": "图谱已删除: {id}",
     "entityNotFound": "实体不存在: {id}",
     "graphNotBuilt": "项目尚未构建图谱，请先调用 /api/graph/build",

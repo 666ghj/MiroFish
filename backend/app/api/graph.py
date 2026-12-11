@@ -26,6 +26,7 @@ from ..services.simulation_manager import SimulationManager
 from ..services.simulation_runner import SimulationRunner, RunnerStatus
 from ..services.zep_graph_memory_updater import ZepGraphMemoryManager
 from ..utils.llm_client import LLMResponseError
+from ..utils.rate_limit import rate_limit
 
 # 获取日志器
 logger = get_logger('mirofish.api')
@@ -263,6 +264,7 @@ def _reset_project_impl(project_id: str):
 # ============== 接口1：上传文件并生成本体 ==============
 
 @graph_bp.route('/ontology/generate', methods=['POST'])
+@rate_limit("llm")
 def generate_ontology():
     """
     接口1：上传文件，分析生成本体定义

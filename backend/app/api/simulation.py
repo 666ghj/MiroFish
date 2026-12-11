@@ -23,6 +23,7 @@ from ..utils.logger import get_logger
 from ..utils.locale import t, get_locale, set_locale
 from ..utils.zep_lifecycle import get_graph_readers, graph_lifecycle_lock
 from ..models.project import ProjectManager
+from ..utils.rate_limit import rate_limit
 
 logger = get_logger('mirofish.api.simulation')
 
@@ -387,6 +388,7 @@ def _check_simulation_prepared(simulation_id: str) -> tuple:
 
 
 @simulation_bp.route('/prepare', methods=['POST'])
+@rate_limit("llm")
 def prepare_simulation():
     """
     准备模拟环境（异步任务，LLM智能生成所有参数）
@@ -1425,6 +1427,7 @@ def download_simulation_script(script_name: str):
 # ============== Profile生成接口（独立使用） ==============
 
 @simulation_bp.route('/generate-profiles', methods=['POST'])
+@rate_limit("llm")
 def generate_profiles():
     """
     直接从图谱生成OASIS Agent Profile（不创建模拟）
@@ -1499,6 +1502,7 @@ def generate_profiles():
 # ============== 模拟运行控制接口 ==============
 
 @simulation_bp.route('/start', methods=['POST'])
+@rate_limit("simulation")
 def start_simulation():
     """
     开始运行模拟
@@ -2302,6 +2306,7 @@ def get_simulation_comments(simulation_id: str):
 # ============== Interview 采访接口 ==============
 
 @simulation_bp.route('/interview', methods=['POST'])
+@rate_limit("llm")
 def interview_agent():
     """
     采访单个Agent
@@ -2431,6 +2436,7 @@ def interview_agent():
 
 
 @simulation_bp.route('/interview/batch', methods=['POST'])
+@rate_limit("llm")
 def interview_agents_batch():
     """
     批量采访多个Agent
@@ -2569,6 +2575,7 @@ def interview_agents_batch():
 
 
 @simulation_bp.route('/interview/all', methods=['POST'])
+@rate_limit("llm")
 def interview_all_agents():
     """
     全局采访 - 使用相同问题采访所有Agent
