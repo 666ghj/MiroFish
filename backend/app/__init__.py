@@ -16,6 +16,27 @@ from .config import Config
 from .utils.logger import setup_logger, get_logger
 
 
+DEFAULT_CORS_ORIGIN = "http://localhost:3000"
+
+
+def parse_cors_origins(value) -> list[str] | str:
+    """Turn a comma-separated CORS_ORIGINS value into an allowlist.
+
+    An empty value falls back to the local frontend. The literal ``*`` is an
+    explicit opt-in to allow every origin; it is not the default.
+    """
+    if isinstance(value, (list, tuple)):
+        items = list(value)
+    else:
+        items = str(value or "").split(",")
+    origins = [str(item).strip() for item in items if str(item).strip()]
+    if not origins:
+        return [DEFAULT_CORS_ORIGIN]
+    if "*" in origins:
+        return "*"
+    return origins
+
+
 def create_app(config_class=Config):
     """Flask应用工厂函数"""
     app = Flask(__name__)
@@ -39,8 +60,10 @@ def create_app(config_class=Config):
         logger.info("MiroFish Backend 启动中...")
         logger.info("=" * 50)
     
-    # 启用CORS
-    CORS(app, resources={r"/api/*": {"origins": "*"}})
+    # 启用CORS，只允许 CORS_ORIGINS 中的来源（默认本地前端）
+    # 配置文件在导入时读取一次环境变量，这里再读一次，以便运行时设置的值也生效
+    cors_origins = os.environ.get("CORS_ORIGINS", app.config.get("CORS_ORIGINS"))
+    CORS(app, resources={r"/api/*": {"origins": parse_cors_origins(cors_origins)}})
     
     # 注册模拟进程清理函数（确保服务器关闭时终止所有模拟进程）
     from .services.simulation_runner import SimulationRunner
