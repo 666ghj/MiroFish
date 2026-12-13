@@ -1279,12 +1279,15 @@ def get_simulation_config_realtime(simulation_id: str):
         }
         
         # 如果配置存在，提取一些关键统计信息
-        if config:
+        if isinstance(config, dict) and config:
+            agent_configs = config.get("agent_configs") or []
+            time_config = config.get("time_config") or {}
+            event_config = config.get("event_config") or {}
             response_data["summary"] = {
-                "total_agents": len(config.get("agent_configs", [])),
-                "simulation_hours": config.get("time_config", {}).get("total_simulation_hours"),
-                "initial_posts_count": len(config.get("event_config", {}).get("initial_posts", [])),
-                "hot_topics_count": len(config.get("event_config", {}).get("hot_topics", [])),
+                "total_agents": len(agent_configs) if isinstance(agent_configs, list) else 0,
+                "simulation_hours": time_config.get("total_simulation_hours") if isinstance(time_config, dict) else None,
+                "initial_posts_count": len(event_config.get("initial_posts") or []) if isinstance(event_config, dict) else 0,
+                "hot_topics_count": len(event_config.get("hot_topics") or []) if isinstance(event_config, dict) else 0,
                 "has_twitter_config": "twitter_config" in config,
                 "has_reddit_config": "reddit_config" in config,
                 "generated_at": config.get("generated_at"),
