@@ -23,6 +23,7 @@ from ..utils.zep_lifecycle import (
     register_graph_reader,
     unregister_graph_reader,
 )
+from ..utils.rate_limit import rate_limit
 
 logger = get_logger('mirofish.api.report')
 
@@ -30,6 +31,7 @@ logger = get_logger('mirofish.api.report')
 # ============== 报告生成接口 ==============
 
 @report_bp.route('/generate', methods=['POST'])
+@rate_limit("llm")
 def generate_report():
     """
     生成模拟分析报告（异步任务）
@@ -589,6 +591,7 @@ def delete_report(report_id: str):
 # ============== Report Agent对话接口 ==============
 
 @report_bp.route('/chat', methods=['POST'])
+@rate_limit("llm")
 def chat_with_report_agent():
     """
     与Report Agent对话

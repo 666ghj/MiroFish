@@ -14,6 +14,7 @@ from flask_cors import CORS
 
 from .config import Config
 from .utils.logger import setup_logger, get_logger
+from .utils.rate_limit import FixedWindowLimiter
 
 
 def create_app(config_class=Config):
@@ -61,6 +62,14 @@ def create_app(config_class=Config):
         logger = get_logger('mirofish.request')
         logger.debug(f"响应: {response.status_code}")
         return response
+    
+    # 限流：限制调用 LLM 和启动模拟的接口频率
+    app.extensions["rate_limiter"] = None
+    if app.config.get("RATE_LIMIT_ENABLED", True):
+        app.extensions["rate_limiter"] = FixedWindowLimiter({
+            "llm": app.config.get("RATE_LIMIT_LLM_PER_MINUTE", 20),
+            "simulation": app.config.get("RATE_LIMIT_SIMULATION_PER_MINUTE", 5),
+        })
     
     # 注册蓝图
     from .api import graph_bp, simulation_bp, report_bp
