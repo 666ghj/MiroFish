@@ -17,6 +17,7 @@ from ..services.ontology_generator import OntologyGenerator
 from ..services.graph_builder import BatchSubmission, GraphBuilderService
 from ..services.text_processor import TextProcessor
 from ..utils.file_parser import FileParser
+from ..utils.api_errors import api_error_response
 from ..utils.logger import get_logger
 from ..utils.locale import t, get_locale, set_locale
 from ..utils.zep_lifecycle import get_graph_readers, graph_lifecycle_lock
@@ -812,7 +813,7 @@ def _build_graph_impl():
                         task_id,
                         status=TaskStatus.FAILED,
                         message=t('progress.buildFailed', error=str(e)),
-                        error=traceback.format_exc()
+                        error=str(e)
                     )
         
         # 启动后台线程
@@ -832,11 +833,7 @@ def _build_graph_impl():
     except GraphInUseError as e:
         return jsonify({"success": False, "error": str(e)}), 409
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e),
-            "traceback": traceback.format_exc()
-        }), 500
+        return api_error_response(e, log_message="启动图谱构建失败")
 
 
 # ============== 任务查询接口 ==============
@@ -897,11 +894,7 @@ def get_graph_data(graph_id: str):
         })
         
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e),
-            "traceback": traceback.format_exc()
-        }), 500
+        return api_error_response(e, log_message="获取图谱数据失败")
 
 
 @graph_bp.route('/delete/<graph_id>', methods=['DELETE'])
@@ -956,8 +949,4 @@ def delete_graph(graph_id: str):
     except GraphInUseError as e:
         return jsonify({"success": False, "error": str(e)}), 409
     except Exception as e:
-        return jsonify({
-            "success": False,
-            "error": str(e),
-            "traceback": traceback.format_exc()
-        }), 500
+        return api_error_response(e, log_message="删除图谱失败")
