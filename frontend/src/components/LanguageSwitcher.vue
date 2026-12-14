@@ -36,10 +36,17 @@ const toggleDropdown = () => {
   open.value = !open.value
 }
 
+// Arabic is written right to left, so the page direction follows the language
+// instead of staying left to right for every locale.
+const applyDirection = (key) => {
+  document.documentElement.lang = key
+  document.documentElement.dir = key === 'ar' ? 'rtl' : 'ltr'
+}
+
 const switchLocale = (key) => {
   locale.value = key
   localStorage.setItem('locale', key)
-  document.documentElement.lang = key
+  applyDirection(key)
   open.value = false
 }
 
@@ -51,7 +58,7 @@ const onClickOutside = (e) => {
 
 onMounted(() => {
   document.addEventListener('click', onClickOutside)
-  document.documentElement.lang = locale.value
+  applyDirection(locale.value)
 })
 
 onUnmounted(() => {
