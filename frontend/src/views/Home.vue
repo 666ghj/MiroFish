@@ -165,6 +165,7 @@
                   </div>
                 </div>
               </div>
+              <JobSample :disabled="loading" @attach="addFiles" />
             </div>
 
             <!-- 分割线 -->
@@ -216,6 +217,7 @@ import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import HistoryDatabase from '../components/HistoryDatabase.vue'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
+import JobSample from '../components/JobSample.vue'
 
 const router = useRouter()
 
