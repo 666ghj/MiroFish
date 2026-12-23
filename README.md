@@ -176,6 +176,10 @@ Reads `.env` from root directory by default, maps ports `3000 (frontend) / 5001 
 
 > Mirror address for faster pulling is provided as comments in `docker-compose.yml`, replace if needed.
 
+### Use from Claude, Cursor and other MCP clients
+
+An optional MCP server and CLI can run predictions end to end. See [integrations/mcp](./integrations/mcp/README.md).
+
 ## 📬 Join the Conversation
 
 <div align="center">
