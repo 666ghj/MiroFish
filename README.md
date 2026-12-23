@@ -152,6 +152,7 @@ npm run dev
 ```
 
 **Service URLs:**
+
 - Frontend: `http://localhost:3000`
 - Backend API: `http://localhost:5001`
 
