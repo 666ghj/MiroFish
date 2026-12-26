@@ -462,15 +462,18 @@ class SimulationRunner:
         else:
             cls._graph_memory_enabled[simulation_id] = False
         
-        # 确定运行哪个脚本（脚本位于 backend/scripts/ 目录）
+        # 所有平台统一使用 run_parallel_simulation.py（位于 backend/scripts/ 目录）：
+        # 只有它会写入监控线程读取进度所需的 {platform}/actions.jsonl，
+        # 单平台运行通过 --twitter-only / --reddit-only 指定
+        script_name = "run_parallel_simulation.py"
+        platform_args = []
         if platform == "twitter":
-            script_name = "run_twitter_simulation.py"
+            platform_args = ["--twitter-only"]
             state.twitter_running = True
         elif platform == "reddit":
-            script_name = "run_reddit_simulation.py"
+            platform_args = ["--reddit-only"]
             state.reddit_running = True
         else:
-            script_name = "run_parallel_simulation.py"
             state.twitter_running = True
             state.reddit_running = True
         
@@ -518,6 +521,7 @@ class SimulationRunner:
                 sys.executable,  # Python解释器
                 script_path,
                 "--config", config_path,  # 使用完整配置文件路径
+                *platform_args,
             ]
             
             # 如果指定了最大轮数，添加到命令行参数
